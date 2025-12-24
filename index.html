@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>비용 정산</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 40px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ff5252;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            width: auto;
+        }
+
+        /* 일정 목록 */
+        .event-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .event-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 4px solid #2a5298;
+        }
+
+        .event-item:hover {
+            background: #e9ecef;
+            transform: translateX(4px);
+        }
+
+        .event-item .event-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .event-item .event-info {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .event-item .event-meta {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        /* 멤버 태그 */
+        .member-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .member-tag {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .member-tag .remove-member {
+            cursor: pointer;
+            font-weight: bold;
+            color: #999;
+        }
+
+        .member-tag .remove-member:hover {
+            color: #d32f2f;
+        }
+
+        .member-input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .member-input-row input {
+            flex: 1;
+        }
+
+        /* 체크박스 그룹 */
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f0f0f0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .checkbox-item:has(input:checked) {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .checkbox-item input {
+            width: auto;
+            margin: 0;
+        }
+
+        /* 라디오 그룹 */
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .radio-item input {
+            width: auto;
+        }
+
+        /* 개별 금액 입력 */
+        .individual-amounts {
+            margin-top: 12px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .individual-amounts.show {
+            display: block;
+        }
+
+        .individual-amount-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .individual-amount-row .name {
+            width: 60px;
+            font-size: 0.9rem;
+        }
+
+        .individual-amount-row input {
+            flex: 1;
+            padding: 8px;
+            font-size: 0.9rem;
+        }
+
+        .amount-sum {
+            text-align: right;
+            font-size: 0.9rem;
+            padding-top: 8px;
+            border-top: 1px solid #ddd;
+        }
+
+        .amount-sum.match {
+            color: #388e3c;
+        }
+
+        .amount-sum.mismatch {
+            color: #d32f2f;
+        }
+
+        /* 지출 목록 */
+        .expense-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .expense-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 14px;
+            position: relative;
+        }
+
+        .expense-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .expense-title {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .expense-amount {
+            font-weight: bold;
+            color: #2a5298;
+            font-size: 1.1rem;
+        }
+
+        .expense-details {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .expense-details span {
+            display: inline-block;
+            margin-right: 12px;
+        }
+
+        .expense-memo {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        .expense-delete {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 4px;
+        }
+
+        .expense-delete:hover {
+            color: #d32f2f;
+        }
+
+        /* 정산 결과 */
+        .settlement-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .settlement-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f0f8ff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border-left: 4px solid #2a5298;
+        }
+
+        .settlement-item.receive {
+            background: #f0fff0;
+            border-left-color: #38ef7d;
+        }
+
+        .settlement-arrow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .settlement-amount {
+            font-weight: bold;
+            color: #2a5298;
+        }
+
+        /* 요약 박스 */
+        .summary-box {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .summary-item {
+            background: #f8f9fa;
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .summary-item .value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #2a5298;
+        }
+
+        .summary-item .label {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        /* 카테고리 배지 */
+        .category-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .category-food { background: #fff3e0; color: #e65100; }
+        .category-transport { background: #e3f2fd; color: #1565c0; }
+        .category-accommodation { background: #f3e5f5; color: #7b1fa2; }
+        .category-activity { background: #e8f5e9; color: #2e7d32; }
+        .category-other { background: #eceff1; color: #546e7a; }
+
+        /* 네비게이션 */
+        .nav-back {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+        }
+
+        .nav-back:hover {
+            opacity: 0.8;
+        }
+
+        /* 빈 상태 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state .icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        /* 모달 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 450px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 16px;
+            color: #333;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons .btn {
+            flex: 1;
+        }
+
+        /* 공유 텍스트 */
+        .share-text {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+        }
+
+        /* 탭 */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+        }
+
+        /* 버튼 그룹 */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .btn-group .btn {
+            flex: 1;
+        }
+
+        /* 숨김 */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 비용 정산</h1>
+
+        <!-- 메인 화면: 일정 목록 -->
+        <div id="mainView">
+            <div class="card">
+                <h2>📅 일정 목록</h2>
+                <div id="eventList" class="event-list">
+                    <div class="empty-state">
+                        <div class="icon">📋</div>
+                        <p>등록된 일정이 없습니다.</p>
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="margin-top: 16px;" onclick="openNewEventModal()">+ 새 일정 추가</button>
+            </div>
+        </div>
+
+        <!-- 일정 상세 화면 -->
+        <div id="eventDetailView" class="hidden">
+            <div class="nav-back" onclick="goToMain()">
+                ← 목록으로 돌아가기
+            </div>
+
+            <div class="card">
+                <h2 id="eventDetailTitle">📌 일정명</h2>
+                <div id="eventDetailInfo" class="expense-details"></div>
+                
+                <div style="margin-top: 16px;">
+                    <label style="font-size: 0.85rem; color: #666;">멤버</label>
+                    <div id="eventDetailMembers" class="member-tags"></div>
+                    <div class="member-input-row" style="margin-top: 8px;">
+                        <input type="text" id="newMemberInput" placeholder="새 멤버 이름">
+                        <button class="btn btn-secondary btn-small" onclick="addMemberToEvent()">추가</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📊 요약</h2>
+                <div class="summary-box">
+                    <div class="summary-item">
+                        <div class="value" id="summaryTotal">0원</div>
+                        <div class="label">총 지출</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="value" id="summaryCount">0건</div>
+                        <div class="label">지출 건수</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="value" id="summaryPerPerson">0원</div>
+                        <div class="label">인당 평균</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="value" id="summaryMembers">0명</div>
+                        <div class="label">참여 인원</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>💸 지출 내역</h2>
+                <div class="tabs">
+                    <button class="tab active" onclick="setExpenseTab('all')" id="tabAll">전체</button>
+                    <button class="tab" onclick="setExpenseTab('food')" id="tabFood">식비</button>
+                    <button class="tab" onclick="setExpenseTab('transport')" id="tabTransport">교통</button>
+                    <button class="tab" onclick="setExpenseTab('other')" id="tabOther">기타</button>
+                </div>
+                <div id="expenseList" class="expense-list">
+                    <div class="empty-state">
+                        <div class="icon">🧾</div>
+                        <p>등록된 지출이 없습니다.</p>
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="margin-top: 16px;" onclick="openNewExpenseModal()">+ 지출 추가</button>
+            </div>
+
+            <div class="card">
+                <h2>✅ 정산 결과</h2>
+                <div id="settlementResult" class="settlement-list">
+                    <div class="empty-state">
+                        <p>지출 내역을 추가하면 정산 결과가 표시됩니다.</p>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="openShareModal()">📤 공유하기</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <button class="btn btn-danger" onclick="deleteEvent()">🗑️ 이 일정 삭제</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 새 일정 모달 -->
+    <div class="modal" id="newEventModal">
+        <div class="modal-content">
+            <h3>📅 새 일정 추가</h3>
+            <div class="input-group">
+                <label>일정 이름</label>
+                <input type="text" id="eventName" placeholder="예: 2024 겨울 워크숍">
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>시작일</label>
+                    <input type="date" id="eventStartDate">
+                </div>
+                <div class="input-group">
+                    <label>종료일</label>
+                    <input type="date" id="eventEndDate">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>멤버 추가</label>
+                <div class="member-input-row">
+                    <input type="text" id="memberNameInput" placeholder="이름 입력 후 추가">
+                    <button class="btn btn-secondary btn-small" onclick="addMemberToNewEvent()">추가</button>
+                </div>
+                <div id="newEventMembers" class="member-tags"></div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeNewEventModal()">취소</button>
+                <button class="btn btn-primary" onclick="createNewEvent()">생성</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 새 지출 모달 -->
+    <div class="modal" id="newExpenseModal">
+        <div class="modal-content">
+            <h3>💸 지출 추가</h3>
+            <div class="input-group">
+                <label>항목명</label>
+                <input type="text" id="expenseTitle" placeholder="예: 점심 식사">
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>금액 (원)</label>
+                    <input type="number" id="expenseAmount" placeholder="50000">
+                </div>
+                <div class="input-group">
+                    <label>날짜</label>
+                    <input type="date" id="expenseDate">
+                </div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>카테고리</label>
+                    <select id="expenseCategory">
+                        <option value="food">식비</option>
+                        <option value="transport">교통</option>
+                        <option value="accommodation">숙박</option>
+                        <option value="activity">활동</option>
+                        <option value="other">기타</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>결제자</label>
+                    <select id="expensePayer"></select>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>사용자 선택</label>
+                <div id="expenseUsers" class="checkbox-group"></div>
+            </div>
+            <div class="input-group">
+                <label>분배 방식</label>
+                <div class="radio-group">
+                    <label class="radio-item">
+                        <input type="radio" name="splitType" value="equal" checked onchange="toggleSplitType()">
+                        <span>균등 분배</span>
+                    </label>
+                    <label class="radio-item">
+                        <input type="radio" name="splitType" value="individual" onchange="toggleSplitType()">
+                        <span>개별 입력</span>
+                    </label>
+                </div>
+                <div id="individualAmounts" class="individual-amounts"></div>
+            </div>
+            <div class="input-group">
+                <label>메모 (선택)</label>
+                <textarea id="expenseMemo" rows="2" placeholder="추가 메모"></textarea>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeNewExpenseModal()">취소</button>
+                <button class="btn btn-primary" onclick="createExpense()">추가</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 공유 모달 -->
+    <div class="modal" id="shareModal">
+        <div class="modal-content">
+            <h3>📤 정산 내역 공유</h3>
+            <div class="tabs" style="margin-bottom: 12px;">
+                <button class="tab active" onclick="setShareTab('summary')" id="shareTabSummary">정산 결과</button>
+                <button class="tab" onclick="setShareTab('detail')" id="shareTabDetail">상세 내역</button>
+            </div>
+            <div id="shareText" class="share-text"></div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeShareModal()">닫기</button>
+                <button class="btn btn-primary" onclick="copyShareText()">📋 복사하기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 데이터 초기화
+        let events = JSON.parse(localStorage.getItem('settlementEvents')) || [];
+        let currentEventId = null;
+        let newEventMembers = [];
+        let currentExpenseTab = 'all';
+        let currentShareTab = 'summary';
+
+        // 카테고리 한글명
+        const categoryNames = {
+            food: '식비',
+            transport: '교통',
+            accommodation: '숙박',
+            activity: '활동',
+            other: '기타'
+        };
+
+        // 페이지 로드
+        document.addEventListener('DOMContentLoaded', function() {
+            renderEventList();
+        });
+
+        // 저장
+        function saveEvents() {
+            localStorage.setItem('settlementEvents', JSON.stringify(events));
+        }
+
+        // ============ 메인 화면 ============
+
+        function renderEventList() {
+            const container = document.getElementById('eventList');
+            
+            if (events.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📋</div>
+                        <p>등록된 일정이 없습니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = events.map(event => {
+                const totalExpense = event.expenses.reduce((sum, e) => sum + e.amount, 0);
+                return `
+                    <div class="event-item" onclick="openEventDetail('${event.id}')">
+                        <div class="event-name">${event.name}</div>
+                        <div class="event-info">${event.startDate} ~ ${event.endDate}</div>
+                        <div class="event-meta">
+                            <span>👥 ${event.members.length}명</span>
+                            <span>💰 ${totalExpense.toLocaleString()}원</span>
+                            <span>📝 ${event.expenses.length}건</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============ 일정 생성 모달 ============
+
+        function openNewEventModal() {
+            newEventMembers = [];
+            document.getElementById('eventName').value = '';
+            document.getElementById('eventStartDate').value = '';
+            document.getElementById('eventEndDate').value = '';
+            document.getElementById('memberNameInput').value = '';
+            renderNewEventMembers();
+            document.getElementById('newEventModal').classList.add('active');
+        }
+
+        function closeNewEventModal() {
+            document.getElementById('newEventModal').classList.remove('active');
+        }
+
+        function addMemberToNewEvent() {
+            const input = document.getElementById('memberNameInput');
+            const name = input.value.trim();
+            
+            if (!name) return;
+            if (newEventMembers.includes(name)) {
+                alert('이미 추가된 멤버입니다.');
+                return;
+            }
+
+            newEventMembers.push(name);
+            input.value = '';
+            renderNewEventMembers();
+        }
+
+        function removeMemberFromNewEvent(name) {
+            newEventMembers = newEventMembers.filter(m => m !== name);
+            renderNewEventMembers();
+        }
+
+        function renderNewEventMembers() {
+            const container = document.getElementById('newEventMembers');
+            container.innerHTML = newEventMembers.map(name => `
+                <div class="member-tag">
+                    ${name}
+                    <span class="remove-member" onclick="removeMemberFromNewEvent('${name}')">×</span>
+                </div>
+            `).join('');
+        }
+
+        function createNewEvent() {
+            const name = document.getElementById('eventName').value.trim();
+            const startDate = document.getElementById('eventStartDate').value;
+            const endDate = document.getElementById('eventEndDate').value;
+
+            if (!name) {
+                alert('일정 이름을 입력해주세요.');
+                return;
+            }
+            if (!startDate || !endDate) {
+                alert('기간을 입력해주세요.');
+                return;
+            }
+            if (newEventMembers.length < 2) {
+                alert('최소 2명의 멤버를 추가해주세요.');
+                return;
+            }
+
+            const event = {
+                id: Date.now().toString(),
+                name,
+                startDate,
+                endDate,
+                members: newEventMembers,
+                expenses: []
+            };
+
+            events.push(event);
+            saveEvents();
+            closeNewEventModal();
+            renderEventList();
+        }
+
+        // ============ 일정 상세 ============
+
+        function openEventDetail(eventId) {
+            currentEventId = eventId;
+            document.getElementById('mainView').classList.add('hidden');
+            document.getElementById('eventDetailView').classList.remove('hidden');
+            renderEventDetail();
+        }
+
+        function goToMain() {
+            currentEventId = null;
+            document.getElementById('eventDetailView').classList.add('hidden');
+            document.getElementById('mainView').classList.remove('hidden');
+            renderEventList();
+        }
+
+        function getCurrentEvent() {
+            return events.find(e => e.id === currentEventId);
+        }
+
+        function renderEventDetail() {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            document.getElementById('eventDetailTitle').textContent = `📌 ${event.name}`;
+            document.getElementById('eventDetailInfo').textContent = `${event.startDate} ~ ${event.endDate}`;
+            
+            renderEventMembers();
+            renderExpenseList();
+            renderSummary();
+            renderSettlement();
+        }
+
+        function renderEventMembers() {
+            const event = getCurrentEvent();
+            const container = document.getElementById('eventDetailMembers');
+            
+            container.innerHTML = event.members.map(name => `
+                <div class="member-tag">
+                    ${name}
+                    <span class="remove-member" onclick="removeMemberFromEvent('${name}')">×</span>
+                </div>
+            `).join('');
+        }
+
+        function addMemberToEvent() {
+            const input = document.getElementById('newMemberInput');
+            const name = input.value.trim();
+            const event = getCurrentEvent();
+
+            if (!name) return;
+            if (event.members.includes(name)) {
+                alert('이미 있는 멤버입니다.');
+                return;
+            }
+
+            event.members.push(name);
+            saveEvents();
+            input.value = '';
+            renderEventDetail();
+        }
+
+        function removeMemberFromEvent(name) {
+            const event = getCurrentEvent();
+            
+            // 해당 멤버가 지출에 포함되어 있는지 확인
+            const hasExpenses = event.expenses.some(e => 
+                e.payer === name || e.users.some(u => u.name === name)
+            );
+
+            if (hasExpenses) {
+                alert('이 멤버는 지출 내역에 포함되어 있어 삭제할 수 없습니다.');
+                return;
+            }
+
+            if (event.members.length <= 2) {
+                alert('최소 2명의 멤버가 필요합니다.');
+                return;
+            }
+
+            event.members = event.members.filter(m => m !== name);
+            saveEvents();
+            renderEventDetail();
+        }
+
+        function deleteEvent() {
+            if (!confirm('이 일정을 삭제하시겠습니까? 모든 지출 내역도 함께 삭제됩니다.')) return;
+            
+            events = events.filter(e => e.id !== currentEventId);
+            saveEvents();
+            goToMain();
+        }
+
+        // ============ 지출 관리 ============
+
+        function setExpenseTab(tab) {
+            currentExpenseTab = tab;
+            document.querySelectorAll('.card .tabs .tab').forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'all') document.getElementById('tabAll').classList.add('active');
+            else if (tab === 'food') document.getElementById('tabFood').classList.add('active');
+            else if (tab === 'transport') document.getElementById('tabTransport').classList.add('active');
+            else document.getElementById('tabOther').classList.add('active');
+            
+            renderExpenseList();
+        }
+
+        function renderExpenseList() {
+            const event = getCurrentEvent();
+            const container = document.getElementById('expenseList');
+            
+            let expenses = event.expenses;
+            
+            // 필터링
+            if (currentExpenseTab === 'food') {
+                expenses = expenses.filter(e => e.category === 'food');
+            } else if (currentExpenseTab === 'transport') {
+                expenses = expenses.filter(e => e.category === 'transport');
+            } else if (currentExpenseTab === 'other') {
+                expenses = expenses.filter(e => !['food', 'transport'].includes(e.category));
+            }
+
+            if (expenses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">🧾</div>
+                        <p>등록된 지출이 없습니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = expenses.map((expense, idx) => {
+                const originalIdx = event.expenses.indexOf(expense);
+                const userNames = expense.users.map(u => u.name).join(', ');
+                return `
+                    <div class="expense-item">
+                        <button class="expense-delete" onclick="deleteExpense(${originalIdx})">×</button>
+                        <div class="expense-header">
+                            <div>
+                                <span class="category-badge category-${expense.category}">${categoryNames[expense.category]}</span>
+                                <span class="expense-title"> ${expense.title}</span>
+                            </div>
+                            <div class="expense-amount">${expense.amount.toLocaleString()}원</div>
+                        </div>
+                        <div class="expense-details">
+                            <span>📅 ${expense.date}</span>
+                            <span>💳 ${expense.payer}</span>
+                        </div>
+                        <div class="expense-details">
+                            <span>👥 ${userNames}</span>
+                        </div>
+                        ${expense.memo ? `<div class="expense-memo">📝 ${expense.memo}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openNewExpenseModal() {
+            const event = getCurrentEvent();
+            
+            // 초기화
+            document.getElementById('expenseTitle').value = '';
+            document.getElementById('expenseAmount').value = '';
+            document.getElementById('expenseDate').valueAsDate = new Date();
+            document.getElementById('expenseCategory').value = 'food';
+            document.getElementById('expenseMemo').value = '';
+            document.querySelector('input[name="splitType"][value="equal"]').checked = true;
+            document.getElementById('individualAmounts').classList.remove('show');
+
+            // 결제자 옵션
+            const payerSelect = document.getElementById('expensePayer');
+            payerSelect.innerHTML = event.members.map(m => `<option value="${m}">${m}</option>`).join('');
+
+            // 사용자 체크박스
+            const usersContainer = document.getElementById('expenseUsers');
+            usersContainer.innerHTML = event.members.map(m => `
+                <label class="checkbox-item">
+                    <input type="checkbox" value="${m}" checked onchange="updateIndividualAmounts()">
+                    ${m}
+                </label>
+            `).join('');
+
+            document.getElementById('newExpenseModal').classList.add('active');
+        }
+
+        function closeNewExpenseModal() {
+            document.getElementById('newExpenseModal').classList.remove('active');
+        }
+
+        function toggleSplitType() {
+            const isIndividual = document.querySelector('input[name="splitType"]:checked').value === 'individual';
+            const container = document.getElementById('individualAmounts');
+            
+            if (isIndividual) {
+                container.classList.add('show');
+                updateIndividualAmounts();
+            } else {
+                container.classList.remove('show');
+            }
+        }
+
+        function updateIndividualAmounts() {
+            const isIndividual = document.querySelector('input[name="splitType"]:checked').value === 'individual';
+            if (!isIndividual) return;
+
+            const checkedUsers = Array.from(document.querySelectorAll('#expenseUsers input:checked')).map(cb => cb.value);
+            const container = document.getElementById('individualAmounts');
+            const totalAmount = parseInt(document.getElementById('expenseAmount').value) || 0;
+
+            container.innerHTML = checkedUsers.map(name => `
+                <div class="individual-amount-row">
+                    <span class="name">${name}</span>
+                    <input type="number" id="amount_${name}" placeholder="금액" oninput="checkAmountSum()">
+                    <span>원</span>
+                </div>
+            `).join('') + `
+                <div class="amount-sum" id="amountSum">합계: 0원 / ${totalAmount.toLocaleString()}원</div>
+            `;
+        }
+
+        function checkAmountSum() {
+            const totalAmount = parseInt(document.getElementById('expenseAmount').value) || 0;
+            const checkedUsers = Array.from(document.querySelectorAll('#expenseUsers input:checked')).map(cb => cb.value);
+            
+            let sum = 0;
+            checkedUsers.forEach(name => {
+                sum += parseInt(document.getElementById(`amount_${name}`)?.value) || 0;
+            });
+
+            const sumEl = document.getElementById('amountSum');
+            sumEl.textContent = `합계: ${sum.toLocaleString()}원 / ${totalAmount.toLocaleString()}원`;
+            sumEl.className = 'amount-sum ' + (sum === totalAmount ? 'match' : 'mismatch');
+        }
+
+        function createExpense() {
+            const event = getCurrentEvent();
+            
+            const title = document.getElementById('expenseTitle').value.trim();
+            const amount = parseInt(document.getElementById('expenseAmount').value);
+            const date = document.getElementById('expenseDate').value;
+            const category = document.getElementById('expenseCategory').value;
+            const payer = document.getElementById('expensePayer').value;
+            const memo = document.getElementById('expenseMemo').value.trim();
+            const splitType = document.querySelector('input[name="splitType"]:checked').value;
+            
+            const checkedUsers = Array.from(document.querySelectorAll('#expenseUsers input:checked')).map(cb => cb.value);
+
+            if (!title) {
+                alert('항목명을 입력해주세요.');
+                return;
+            }
+            if (!amount || amount <= 0) {
+                alert('금액을 입력해주세요.');
+                return;
+            }
+            if (!date) {
+                alert('날짜를 선택해주세요.');
+                return;
+            }
+            if (checkedUsers.length === 0) {
+                alert('최소 1명의 사용자를 선택해주세요.');
+                return;
+            }
+
+            let users;
+            if (splitType === 'equal') {
+                const perPerson = amount / checkedUsers.length;
+                users = checkedUsers.map(name => ({ name, amount: perPerson }));
+            } else {
+                // 개별 입력
+                let sum = 0;
+                users = checkedUsers.map(name => {
+                    const amt = parseInt(document.getElementById(`amount_${name}`)?.value) || 0;
+                    sum += amt;
+                    return { name, amount: amt };
+                });
+
+                if (sum !== amount) {
+                    alert('개별 금액의 합이 총 금액과 일치하지 않습니다.');
+                    return;
+                }
+            }
+
+            const expense = {
+                id: Date.now().toString(),
+                title,
+                amount,
+                date,
+                category,
+                payer,
+                users,
+                memo
+            };
+
+            event.expenses.push(expense);
+            event.expenses.sort((a, b) => new Date(a.date) - new Date(b.date));
+            saveEvents();
+            closeNewExpenseModal();
+            renderEventDetail();
+        }
+
+        function deleteExpense(index) {
+            if (!confirm('이 지출을 삭제하시겠습니까?')) return;
+            
+            const event = getCurrentEvent();
+            event.expenses.splice(index, 1);
+            saveEvents();
+            renderEventDetail();
+        }
+
+        // ============ 요약 ============
+
+        function renderSummary() {
+            const event = getCurrentEvent();
+            
+            const totalExpense = event.expenses.reduce((sum, e) => sum + e.amount, 0);
+            const expenseCount = event.expenses.length;
+            const memberCount = event.members.length;
+            const perPerson = memberCount > 0 ? Math.round(totalExpense / memberCount) : 0;
+
+            document.getElementById('summaryTotal').textContent = totalExpense.toLocaleString() + '원';
+            document.getElementById('summaryCount').textContent = expenseCount + '건';
+            document.getElementById('summaryPerPerson').textContent = perPerson.toLocaleString() + '원';
+            document.getElementById('summaryMembers').textContent = memberCount + '명';
+        }
+
+        // ============ 정산 계산 ============
+
+        function calculateSettlement() {
+            const event = getCurrentEvent();
+            if (!event || event.expenses.length === 0) return [];
+
+            // 각 멤버별 지불 금액과 사용 금액 계산
+            const balance = {};
+            event.members.forEach(m => balance[m] = 0);
+
+            event.expenses.forEach(expense => {
+                // 결제자는 + (지불한 금액)
+                balance[expense.payer] += expense.amount;
+                
+                // 사용자는 - (사용한 금액)
+                expense.users.forEach(user => {
+                    balance[user.name] -= user.amount;
+                });
+            });
+
+            // 정산 최적화: 갚아야 할 사람과 받아야 할 사람 분리
+            const debtors = []; // 갚아야 할 사람 (balance < 0)
+            const creditors = []; // 받아야 할 사람 (balance > 0)
+
+            Object.entries(balance).forEach(([name, amount]) => {
+                if (amount < -0.5) {
+                    debtors.push({ name, amount: -amount }); // 양수로 변환
+                } else if (amount > 0.5) {
+                    creditors.push({ name, amount });
+                }
+            });
+
+            // 정렬 (큰 금액부터)
+            debtors.sort((a, b) => b.amount - a.amount);
+            creditors.sort((a, b) => b.amount - a.amount);
+
+            // 최소 송금 횟수로 정산
+            const settlements = [];
+            
+            while (debtors.length > 0 && creditors.length > 0) {
+                const debtor = debtors[0];
+                const creditor = creditors[0];
+                
+                const amount = Math.min(debtor.amount, creditor.amount);
+                
+                if (amount > 0.5) {
+                    settlements.push({
+                        from: debtor.name,
+                        to: creditor.name,
+                        amount: Math.round(amount)
+                    });
+                }
+
+                debtor.amount -= amount;
+                creditor.amount -= amount;
+
+                if (debtor.amount < 0.5) debtors.shift();
+                if (creditor.amount < 0.5) creditors.shift();
+            }
+
+            return settlements;
+        }
+
+        function renderSettlement() {
+            const settlements = calculateSettlement();
+            const container = document.getElementById('settlementResult');
+
+            if (settlements.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p>정산할 내역이 없습니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = settlements.map(s => `
+                <div class="settlement-item">
+                    <div class="settlement-arrow">
+                        <strong>${s.from}</strong>
+                        <span>→</span>
+                        <strong>${s.to}</strong>
+                    </div>
+                    <div class="settlement-amount">${s.amount.toLocaleString()}원</div>
+                </div>
+            `).join('');
+        }
+
+        // ============ 공유 ============
+
+        function openShareModal() {
+            currentShareTab = 'summary';
+            document.getElementById('shareTabSummary').classList.add('active');
+            document.getElementById('shareTabDetail').classList.remove('active');
+            updateShareText();
+            document.getElementById('shareModal').classList.add('active');
+        }
+
+        function closeShareModal() {
+            document.getElementById('shareModal').classList.remove('active');
+        }
+
+        function setShareTab(tab) {
+            currentShareTab = tab;
+            document.getElementById('shareTabSummary').classList.toggle('active', tab === 'summary');
+            document.getElementById('shareTabDetail').classList.toggle('active', tab === 'detail');
+            updateShareText();
+        }
+
+        function updateShareText() {
+            const event = getCurrentEvent();
+            const settlements = calculateSettlement();
+            let text = '';
+
+            if (currentShareTab === 'summary') {
+                text = `📌 ${event.name}\n`;
+                text += `📅 ${event.startDate} ~ ${event.endDate}\n`;
+                text += `👥 ${event.members.join(', ')}\n\n`;
+                
+                const total = event.expenses.reduce((sum, e) => sum + e.amount, 0);
+                text += `💰 총 지출: ${total.toLocaleString()}원\n`;
+                text += `📝 지출 건수: ${event.expenses.length}건\n\n`;
+                
+                text += `✅ 정산 결과\n`;
+                text += `─────────────\n`;
+                
+                if (settlements.length === 0) {
+                    text += `정산할 내역이 없습니다.\n`;
+                } else {
+                    settlements.forEach(s => {
+                        text += `${s.from} → ${s.to}: ${s.amount.toLocaleString()}원\n`;
+                    });
+                }
+            } else {
+                text = `📌 ${event.name} 상세 내역\n`;
+                text += `📅 ${event.startDate} ~ ${event.endDate}\n`;
+                text += `─────────────────────\n\n`;
+
+                event.expenses.forEach(e => {
+                    text += `▸ ${e.title}\n`;
+                    text += `  ${e.date} | ${categoryNames[e.category]}\n`;
+                    text += `  금액: ${e.amount.toLocaleString()}원\n`;
+                    text += `  결제: ${e.payer}\n`;
+                    text += `  사용: ${e.users.map(u => u.name).join(', ')}\n`;
+                    if (e.memo) text += `  메모: ${e.memo}\n`;
+                    text += `\n`;
+                });
+
+                text += `─────────────────────\n`;
+                text += `✅ 정산 결과\n`;
+                if (settlements.length === 0) {
+                    text += `정산할 내역이 없습니다.\n`;
+                } else {
+                    settlements.forEach(s => {
+                        text += `${s.from} → ${s.to}: ${s.amount.toLocaleString()}원\n`;
+                    });
+                }
+            }
+
+            document.getElementById('shareText').textContent = text;
+        }
+
+        function copyShareText() {
+            const text = document.getElementById('shareText').textContent;
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('클립보드에 복사되었습니다!');
+                }).catch(() => {
+                    fallbackCopy(text);
+                });
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            alert('클립보드에 복사되었습니다!');
+        }
+
+        // 모달 외부 클릭 시 닫기
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+
+        // Enter 키로 멤버 추가
+        document.getElementById('memberNameInput')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addMemberToNewEvent();
+        });
+
+        document.getElementById('newMemberInput')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addMemberToEvent();
+        });
+    </script>
+</body>
+</html>
